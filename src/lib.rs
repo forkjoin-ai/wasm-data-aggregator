@@ -1,6 +1,6 @@
-use wasm_bindgen::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use wasm_bindgen::prelude::*;
 
 // Initialize panic hook for better error messages
 #[wasm_bindgen(start)]
@@ -9,12 +9,12 @@ pub fn init() {
 }
 
 mod aggregation;
-mod filtering;
 mod decay;
+mod filtering;
 
 use aggregation::*;
-use filtering::*;
 use decay::*;
+use filtering::*;
 
 /// Observation with timestamp for weighted aggregation
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,12 +61,12 @@ impl AggregationResult {
 }
 
 /// Filter observations by date range and apply exponential decay aggregation
-/// 
+///
 /// # Arguments
 /// * `observations_json` - JSON string of Observation array
 /// * `time_window_ms` - Time window in milliseconds for exponential decay
 /// * `current_time_ms` - Current timestamp in milliseconds
-/// 
+///
 /// # Returns
 /// JSON string of AggregationResult
 #[wasm_bindgen]
@@ -119,7 +119,11 @@ fn decay_weighted_aggregation(
 
     let count = observations.len();
     let average = if count > 0 { sum / count as f64 } else { 0.0 };
-    let weighted_average = if weight_sum > 0.0 { weighted_sum / weight_sum } else { 0.0 };
+    let weighted_average = if weight_sum > 0.0 {
+        weighted_sum / weight_sum
+    } else {
+        0.0
+    };
 
     AggregationResult {
         sum,
@@ -132,12 +136,12 @@ fn decay_weighted_aggregation(
 }
 
 /// Filter and aggregate observations by multiple dimensions
-/// 
+///
 /// # Arguments
 /// * `observations_json` - JSON string of Observation array
 /// * `filters_json` - JSON string of filter criteria
 /// * `group_by_json` - JSON string of grouping keys (optional)
-/// 
+///
 /// # Returns
 /// JSON string of aggregated results grouped by keys
 #[wasm_bindgen]
@@ -208,10 +212,7 @@ pub struct DailyMetric {
 /// # Returns
 /// JSON string of HashMap<String, DailyMetric> keyed by date string (YYYY-MM-DD approx day index)
 #[wasm_bindgen]
-pub fn calculate_daily_metrics(
-    observations_json: &str,
-    date_range_json: &str,
-) -> String {
+pub fn calculate_daily_metrics(observations_json: &str, date_range_json: &str) -> String {
     let observations: Vec<Observation> = match serde_json::from_str(observations_json) {
         Ok(o) => o,
         Err(_) => return "{}".to_string(),
@@ -231,12 +232,20 @@ pub fn calculate_daily_metrics(
         .iter()
         .filter(|obs| obs.timestamp >= start_ts && obs.timestamp <= end_ts)
     {
-        daily.entry(obs.timestamp / MS_PER_DAY).or_insert_with(Vec::new).push(obs.value);
+        daily
+            .entry(obs.timestamp / MS_PER_DAY)
+            .or_insert_with(Vec::new)
+            .push(obs.value);
     }
 
     let result: HashMap<String, DailyMetric> = daily
         .iter()
-        .map(|(day, values)| (format!("day-{}", day), DailyMetric::from_values(*day, values)))
+        .map(|(day, values)| {
+            (
+                format!("day-{}", day),
+                DailyMetric::from_values(*day, values),
+            )
+        })
         .collect();
 
     serde_json::to_string(&result).unwrap_or_else(|_| "{}".to_string())
@@ -296,7 +305,10 @@ mod tests {
                 value: 10.0,
                 metadata: {
                     let mut m = HashMap::new();
-                    m.insert("category".to_string(), serde_json::Value::String("A".to_string()));
+                    m.insert(
+                        "category".to_string(),
+                        serde_json::Value::String("A".to_string()),
+                    );
                     m
                 },
             },
@@ -305,7 +317,10 @@ mod tests {
                 value: 20.0,
                 metadata: {
                     let mut m = HashMap::new();
-                    m.insert("category".to_string(), serde_json::Value::String("B".to_string()));
+                    m.insert(
+                        "category".to_string(),
+                        serde_json::Value::String("B".to_string()),
+                    );
                     m
                 },
             },
@@ -342,7 +357,11 @@ mod tests {
         ];
 
         let json = serde_json::to_string(&observations).unwrap();
-        let range = format!("{{\"startTimestamp\":{},\"endTimestamp\":{}}}", ms_per_day * 10, ms_per_day * 12);
+        let range = format!(
+            "{{\"startTimestamp\":{},\"endTimestamp\":{}}}",
+            ms_per_day * 10,
+            ms_per_day * 12
+        );
         let result = calculate_daily_metrics(&json, &range);
         let parsed: HashMap<String, DailyMetric> = serde_json::from_str(&result).unwrap();
 
@@ -373,7 +392,8 @@ mod tests {
 
     #[test]
     fn test_calculate_daily_metrics_empty() {
-        let result = calculate_daily_metrics("[]", "{\"startTimestamp\":0,\"endTimestamp\":999999999}");
+        let result =
+            calculate_daily_metrics("[]", "{\"startTimestamp\":0,\"endTimestamp\":999999999}");
         let parsed: HashMap<String, DailyMetric> = serde_json::from_str(&result).unwrap();
         assert_eq!(parsed.len(), 0);
     }

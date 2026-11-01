@@ -1,4 +1,4 @@
-use super::{Observation, AggregationResult};
+use super::{AggregationResult, Observation};
 use std::collections::HashMap;
 
 /// Aggregate observations into a single result
@@ -95,10 +95,16 @@ mod tests {
     #[test]
     fn test_group_observations() {
         let mut metadata1 = HashMap::new();
-        metadata1.insert("category".to_string(), serde_json::Value::String("A".to_string()));
-        
+        metadata1.insert(
+            "category".to_string(),
+            serde_json::Value::String("A".to_string()),
+        );
+
         let mut metadata2 = HashMap::new();
-        metadata2.insert("category".to_string(), serde_json::Value::String("B".to_string()));
+        metadata2.insert(
+            "category".to_string(),
+            serde_json::Value::String("B".to_string()),
+        );
 
         let obs1 = Observation {
             timestamp: 1000,

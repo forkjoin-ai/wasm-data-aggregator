@@ -14,8 +14,12 @@ fn filter_matches(obs: &Observation, key: &str, value: &serde_json::Value) -> bo
     match key {
         "minValue" => value.as_f64().map_or(true, |min| !(obs.value < min)),
         "maxValue" => value.as_f64().map_or(true, |max| !(obs.value > max)),
-        "minTimestamp" => timestamp_bound(value).map_or(true, |min| i128::from(obs.timestamp) >= min),
-        "maxTimestamp" => timestamp_bound(value).map_or(true, |max| i128::from(obs.timestamp) <= max),
+        "minTimestamp" => {
+            timestamp_bound(value).map_or(true, |min| i128::from(obs.timestamp) >= min)
+        }
+        "maxTimestamp" => {
+            timestamp_bound(value).map_or(true, |max| i128::from(obs.timestamp) <= max)
+        }
         _ => obs.metadata.get(key) == Some(value),
     }
 }
@@ -47,9 +51,9 @@ mod tests {
             "minValue".to_string(),
             serde_json::Value::Number(serde_json::Number::from_f64(5.0).unwrap()),
         );
-        
+
         assert!(apply_filters(&obs, &filters));
-        
+
         filters.insert(
             "minValue".to_string(),
             serde_json::Value::Number(serde_json::Number::from_f64(15.0).unwrap()),
@@ -60,8 +64,11 @@ mod tests {
     #[test]
     fn test_apply_filters_metadata() {
         let mut metadata = HashMap::new();
-        metadata.insert("category".to_string(), serde_json::Value::String("A".to_string()));
-        
+        metadata.insert(
+            "category".to_string(),
+            serde_json::Value::String("A".to_string()),
+        );
+
         let obs = Observation {
             timestamp: 1000,
             value: 10.0,
@@ -69,11 +76,17 @@ mod tests {
         };
 
         let mut filters = HashMap::new();
-        filters.insert("category".to_string(), serde_json::Value::String("A".to_string()));
-        
+        filters.insert(
+            "category".to_string(),
+            serde_json::Value::String("A".to_string()),
+        );
+
         assert!(apply_filters(&obs, &filters));
-        
-        filters.insert("category".to_string(), serde_json::Value::String("B".to_string()));
+
+        filters.insert(
+            "category".to_string(),
+            serde_json::Value::String("B".to_string()),
+        );
         assert!(!apply_filters(&obs, &filters));
     }
 
