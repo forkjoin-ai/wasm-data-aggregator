@@ -1,9 +1,9 @@
 [package]
+
 name = "affectively-data-aggregator"
 version = "1.0.0"
 authors = ["AFFECTIVELY <opensource@affectively.ai>"]
-edition = "2021"
-license = "MIT"
+edition = "2021"license = "MPL-2.0"
 description = "High-performance data aggregation for WebAssembly - statistics, grouping, time-series"
 repository = "https://github.com/affectively-ai/wasm-data-aggregator"
 keywords = ["wasm", "data", "aggregation", "statistics"]

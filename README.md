@@ -7,7 +7,7 @@ The purpose of this WASM architecture is deterministic bounded aggregation. Inpu
 High-performance WebAssembly data aggregation utilities written in Rust.
 
 [![npm](https://img.shields.io/npm/v/@affectively/wasm-data-aggregator.svg)](https://www.npmjs.com/package/@affectively/wasm-data-aggregator)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 
 ## Features
 
@@ -36,7 +36,7 @@ const smoothed = rolling_mean(timeSeries, 7); // 7-point rolling mean
 
 ## License
 
-MIT License
+Mozilla Public License 2.0
 
 ---
 
